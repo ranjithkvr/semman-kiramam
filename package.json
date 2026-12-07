@@ -32,10 +32,16 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "sync:web": "node scripts/sync-web-home.mjs",
+    "prepare:pages": "node scripts/prepare-github-pages.mjs",
+    "check:config": "node scripts/check-env-config.mjs",
     "prestart": "npm run sync:web",
     "preweb": "npm run sync:web",
     "export:web": "npm run sync:web && expo export --platform web",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "build:dev": "npx eas-cli build --profile development",
+    "build:qa": "npx eas-cli build --profile qa",
+    "build:stage": "npx eas-cli build --profile staging",
+    "build:production": "npx eas-cli build --profile production"
   },
   "private": true
 }

@@ -1,0 +1,125 @@
+name: Build and deploy
+
+on:
+  push:
+    branches: [dev, qa, stage, master]
+  pull_request:
+    branches: [dev, qa, stage, master]
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: quality
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.13
+          cache: npm
+      - run: npm ci
+      - run: npm run check:config
+      - run: npm run typecheck
+      - run: npx expo export --platform android
+      - run: npm run export:web
+      - run: npm run prepare:pages
+
+  mobile-build:
+    if: github.event_name == 'push' && vars.EAS_BUILD_ENABLED == 'true'
+    needs: quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    environment:
+      name: ${{ github.ref_name == 'master' && 'production' || github.ref_name == 'stage' && 'staging' || github.ref_name == 'qa' && 'qa' || 'development' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.13
+          cache: npm
+      - run: npm ci
+      - name: Select EAS profile
+        id: profile
+        shell: bash
+        run: |
+          case "$GITHUB_REF_NAME" in
+            dev) profile=development ;;
+            qa) profile=qa ;;
+            stage) profile=staging ;;
+            master) profile=production ;;
+            *) echo "Unsupported build branch: $GITHUB_REF_NAME" >&2; exit 1 ;;
+          esac
+          echo "profile=$profile" >> "$GITHUB_OUTPUT"
+      - name: Build mobile apps with EAS
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          EAS_PROJECT_ID: ${{ vars.EAS_PROJECT_ID }}
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::error::Set EXPO_TOKEN in the selected GitHub Environment."
+            exit 1
+          fi
+          if [ -z "$EAS_PROJECT_ID" ]; then
+            echo "::error::Set EAS_PROJECT_ID as a repository variable and link this app to EAS."
+            exit 1
+          fi
+          npx --yes eas-cli build \
+            --profile "${{ steps.profile.outputs.profile }}" \
+            --platform all \
+            --non-interactive
+
+  deploy:
+    if: github.event_name == 'push' && vars.GITHUB_PAGES_ENABLED == 'true'
+    needs: quality
+    runs-on: ubuntu-latest
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    environment:
+      name: ${{ github.ref_name == 'master' && 'production' || github.ref_name == 'stage' && 'staging' || github.ref_name == 'qa' && 'qa' || 'development' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.13
+          cache: npm
+      - run: npm ci
+      - name: Select deployment target
+        id: target
+        shell: bash
+        run: |
+          case "$GITHUB_REF_NAME" in
+            dev) app_env=development; destination=dev; base_path=semman-kiramam/dev ;;
+            qa) app_env=qa; destination=qa; base_path=semman-kiramam/qa ;;
+            stage) app_env=staging; destination=stage; base_path=semman-kiramam/stage ;;
+            master) app_env=production; destination=.; base_path=semman-kiramam ;;
+            *) echo "Unsupported deployment branch: $GITHUB_REF_NAME" >&2; exit 1 ;;
+          esac
+          echo "APP_ENV=$app_env" >> "$GITHUB_ENV"
+          echo "EXPO_BASE_URL=$base_path" >> "$GITHUB_ENV"
+          echo "destination=$destination" >> "$GITHUB_OUTPUT"
+      - run: npm run export:web
+      - run: npm run prepare:pages
+      - name: Assemble Pages site
+        env:
+          DESTINATION: ${{ steps.target.outputs.destination }}
+        run: |
+          mkdir -p site
+          touch site/.nojekyll
+          if [ "$DESTINATION" = "." ]; then
+            cp -a dist/. site/
+          else
+            mkdir -p "site/$DESTINATION"
+            cp -a dist/. "site/$DESTINATION/"
+          fi
+      - uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: ./site
+          destination_dir: .
+          keep_files: true

@@ -58,13 +58,15 @@ if (!script.includes(sourceProductLink)) {
   throw new Error('The website product links could not be found in script.js.');
 }
 
+const basePath = (process.env.EXPO_BASE_URL || '').replace(/^\/+|\/+$/g, '');
+const basePrefix = basePath ? `/${basePath}` : '';
 const appIndex = indexHtml.replaceAll(
   'href="order.html"',
-  'href="/order" target="_top"'
+  `href="${basePrefix}/order" target="_top"`
 );
 const appScript = script.replaceAll(
   sourceProductLink,
-  'href="/product?product=${encodeURIComponent(item.name)}" target="_top" aria-label='
+  `href="${basePrefix}/product?product=\${encodeURIComponent(item.name)}" target="_top" aria-label=`
 );
 
 await mkdir(websiteOutput, { recursive: true });
