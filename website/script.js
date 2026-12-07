@@ -196,7 +196,7 @@
   if (productsGrid) {
     productsGrid.innerHTML = PRODUCTS.map(
       (item) => `
-        <a class="product-card" data-hover-card="true" href="/product?product=${encodeURIComponent(item.name)}" target="_top" aria-label="Add ${item.name}">
+        <a class="product-card" data-hover-card="true" href="../product?product=${encodeURIComponent(item.name)}" target="_top" aria-label="Add ${item.name}">
           <div class="product-card-visual">
             ${createProductSvg(item)}
           </div>
