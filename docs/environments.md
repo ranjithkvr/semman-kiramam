@@ -66,12 +66,12 @@ serves production from the repository Pages root.
 2. Use `eas.json` profiles for development, QA, stage, and production.
    Non-production profiles have distinct iOS bundle IDs and Android package
    names so they can be installed alongside production.
-3. After the repository is public, configure GitHub Pages to publish the
-   `gh-pages` branch from its root. The production URL will be
-   `https://ranjithkvr.github.io/semman-kiramam/`; non-production builds are at
-   `/dev/`, `/qa/`, and `/stage/` beneath that URL. If using a custom domain or
-   a differently named repository, update `EXPO_BASE_URL` and the Pages
-   destination in `.github/workflows/ci-deploy.yml`.
+3. Configure the public website URL and environment paths in
+   `deployment.config.json`. The workflow derives each Expo web base path and
+   Pages destination from this file. Update `siteUrl` there when changing to a
+   custom domain or a differently named repository; no workflow URL edits are
+   needed. Configure GitHub Pages to publish the `gh-pages` branch from its
+   root.
    Set repository variable `PAGES_DEPLOY_ENABLED` to `true` after Pages is
    enabled; otherwise the deployment job remains skipped.
 4. Configure the GitHub Environments `development`, `qa`, `staging`, and

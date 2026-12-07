@@ -90,18 +90,7 @@ jobs:
       - run: npm ci
       - name: Select deployment target
         id: target
-        shell: bash
-        run: |
-          case "$GITHUB_REF_NAME" in
-            dev) app_env=development; destination=dev; base_path=semman-kiramam/dev ;;
-            qa) app_env=qa; destination=qa; base_path=semman-kiramam/qa ;;
-            stage) app_env=staging; destination=stage; base_path=semman-kiramam/stage ;;
-            master) app_env=production; destination=.; base_path=semman-kiramam ;;
-            *) echo "Unsupported deployment branch: $GITHUB_REF_NAME" >&2; exit 1 ;;
-          esac
-          echo "APP_ENV=$app_env" >> "$GITHUB_ENV"
-          echo "EXPO_BASE_URL=$base_path" >> "$GITHUB_ENV"
-          echo "destination=$destination" >> "$GITHUB_OUTPUT"
+        run: node scripts/select-deployment.mjs "$GITHUB_REF_NAME"
       - run: npm run export:web
       - run: npm run prepare:pages
       - name: Assemble Pages site
