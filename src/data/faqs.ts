@@ -12,7 +12,7 @@ export const FAQS: Faq[] = [
   {
     question: 'What is in your debut product line?',
     answer:
-      'We offer cold-pressed sunflower, groundnut, gingelly, and coconut oils, alongside five select TRV cashew packs.',
+      'We offer cold-pressed sunflower, groundnut, gingelly, and coconut oils, alongside five select cashew packs.',
   },
   {
     question: 'How fresh is each batch when it ships?',

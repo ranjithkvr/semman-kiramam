@@ -294,7 +294,7 @@ export default function HomeScreen() {
             <Text style={styles.productsTitle}>Our launch line</Text>
             <Text style={[styles.condensedCopy, styles.productsSub]}>
               CHOOSE A RETAIL PACK OR SELECT A BULK QUANTITY FOR WHOLESALE ORDERS. PRESSED
-              WEEKLY FROM SUNFLOWER, GROUNDNUT, SESAME &amp; COCONUT, WITH FIVE SELECT TRV
+              WEEKLY FROM SUNFLOWER, GROUNDNUT, SESAME &amp; COCONUT, WITH FIVE SELECT
               CASHEW PACKS.
             </Text>
             <View style={styles.productsGrid}>

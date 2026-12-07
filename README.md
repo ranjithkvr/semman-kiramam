@@ -1,8 +1,8 @@
 # Semman Kiramam — Mobile App
 
-React Native (Expo) port of the Semman Kiramam storefront: cold-pressed oils and
-TRV cashew packs from Panruti, Tamil Nadu. The original website remains at the
-repository root; this folder is the mobile codebase.
+React Native (Expo) storefront for Semman Kiramam: cold-pressed oils and
+cashew packs from Panruti, Tamil Nadu. This repository contains the mobile
+codebase and a bundled web homepage.
 
 ## Stack
 
@@ -17,7 +17,7 @@ repository root; this folder is the mobile codebase.
 > Expo SDK 58 requires Node.js 22.13 or newer.
 
 ```bash
-npm install
+npm ci
 npm start             # then press a / i, or scan the QR code in Expo Go
 npm run web           # web homepage mirrors the HTML site; order uses the app screen
 ```
@@ -26,9 +26,16 @@ Other commands:
 
 ```bash
 npm run typecheck                 # tsc --noEmit
+npm run check:config              # verify all Expo environment identities
 npm run export:web                # static web export with the HTML homepage
+npm run prepare:pages             # GitHub Pages routes and 404 page
 npx expo export --platform android # production bundle check
 ```
+
+Installable Android builds can be created with `npm run build:dev`,
+`npm run build:qa`, `npm run build:stage`, or `npm run build:production` after
+linking the app to an EAS project. Internal profiles produce installable builds
+for testers; production builds are intended for store distribution.
 
 ## Routes
 
@@ -73,8 +80,15 @@ Phone, WhatsApp number, UPI id, email and address live in
 No payment is processed inside the app; the existing UPI/WhatsApp flow from the
 website is preserved.
 
-The web homepage is synchronized from the repository-root `index.html`,
-`styles.css`, `script.js`, and its image assets before `npm start`, `npm run
-web`, or `npm run export:web`. Order links open the Expo `/order` catalog, and
-specific product links open `/product`, so shopping uses the same screens as
-iOS and Android.
+The web homepage can be synchronized from a companion website checkout beside
+this repository (`index.html`, `styles.css`, `script.js`, and the required
+images in `assets/`). If those source files are absent, the bundled homepage
+is kept. Order links open the Expo `/order` catalog, and specific product links
+open `/product`, so shopping uses the same screens as iOS and Android.
+
+## Engineering and environments
+
+- [Engineering guide](ENGINEERING.md) — project layout, local workflow, and
+  quality gates.
+- [Environment and release strategy](docs/environments.md) — environment
+  setup, GitHub Pages deployment, and required repository protections.
