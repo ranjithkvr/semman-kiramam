@@ -4,16 +4,9 @@ import { Animated, Easing, Platform, StyleSheet, Text, View } from 'react-native
 import { colors, fonts } from '../theme';
 
 const ITEMS = [
-  'Sunflower Oil',
   'Groundnut Oil',
-  'Gingelly Oil',
   'Coconut Oil',
-  'Cashew Jumbo Halves',
-  'Cashew W180',
-  'Cashew W240',
-  'Cashew W320',
-  'Natural Wholes',
-  'First-Press Batches',
+  'Cashew Packs',
 ];
 
 function Group({ onWidth }: { onWidth?: (width: number) => void }) {

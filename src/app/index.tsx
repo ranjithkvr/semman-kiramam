@@ -100,9 +100,7 @@ export default function HomeScreen() {
   const { width, height } = useWindowDimensions();
   const heroTitleSize = Math.max(50.4, Math.min(110.4, width * 0.07));
   const aboutTitleSize = Math.max(34.4, Math.min(61.6, width * 0.043));
-  const productCellWidth = width <= 520
-    ? ('100%' as const)
-    : ('32%' as const);
+  const productCellWidth = '48%' as const;
   const sunflowerSize = Math.min(210, width * 0.54);
   const bottleSize = Math.min(210, width * 0.54);
 
@@ -185,9 +183,9 @@ export default function HomeScreen() {
             </Text>
 
             <Text style={[styles.condensedCopy, styles.heroCopy, styles.heroForeground]}>
-              A NEW FARM-TO-BOTTLE MILL IN TAMIL NADU — SOURCING FRESH SUNFLOWER,
-              GROUNDNUT, AND CASHEW HARVESTS FOR PURER AROMA, THEN WOOD-PRESSING AND
-              BOTTLING EVERY FIRST BATCH UNDER ONE ROOF.
+              A FARM-TO-BOTTLE MILL SOURCING GROUNDNUT, COCONUT, AND CASHEW
+              HARVESTS FROM INDIA&apos;S MAJOR GROWING REGIONS. WE WOOD-PRESS AND
+              BOTTLE SMALL, FRESH BATCHES UNDER ONE ROOF.
             </Text>
 
             <PillButton
@@ -232,9 +230,9 @@ export default function HomeScreen() {
               {'\n'}Rooted in fresh beginnings.
             </Text>
             <Text style={[styles.condensedCopy, styles.aboutCopy]}>
-              WE&apos;RE LAUNCHING SEMMAN KIRAMAM WITH A TIMELESS PROMISE: SOURCE DIRECTLY
-              FROM TAMIL NADU FARMERS, SUN-CURE EVERY SUNFLOWER, GROUNDNUT, AND CASHEW
-              HARVEST, AND WOOD-PRESS SMALL FRESH BATCHES EVERY WEEK.
+              WE&apos;RE LAUNCHING SEMMAN KIRAMAM WITH A TIMELESS PROMISE: SOURCE FROM
+              INDIAN FARMING COMMUNITIES, SELECT GROUNDNUT, COCONUT, AND CASHEW HARVESTS,
+              AND WOOD-PRESS SMALL FRESH BATCHES EVERY WEEK.
             </Text>
           </View>
 
@@ -248,7 +246,7 @@ export default function HomeScreen() {
               </View>
               <View style={[styles.brandBadge, { backgroundColor: colors.red }]}>
                 <Text style={[styles.brandName, { color: colors.cream }]}>Kiramam</Text>
-                <Text style={[styles.brandSub, { color: '#FFF2D6' }]}>PANRUTI CASHEWS</Text>
+                <Text style={[styles.brandSub, { color: '#FFF2D6' }]}>INDIAN CASHEWS</Text>
               </View>
             </View>
           </View>
@@ -266,9 +264,9 @@ export default function HomeScreen() {
               <Text style={styles.showcaseTitle}>Your first pour.</Text>
               <Text style={[styles.condensedCopy, styles.showcaseCopy]}>
                 EVERY STEP FROM SEED CLEANING TO SLOW MARA CHEKKU PRESSING, NATURAL
-                SUN-SETTLING, AND HAND-PACKING HAPPENS AT OUR NEWLY BUILT VILLAGE MILL IN
-                PANRUTI. WE&apos;RE OPENING WITH SMALL WEEKLY BATCHES IN 250ML, 500ML, 1L
-                BOTTLES, AND 5L FAMILY &amp; WHOLESALE TINS.
+                SUN-SETTLING, AND HAND-PACKING HAPPENS AT OUR MILL. WE&apos;RE OPENING
+                WITH SMALL WEEKLY BATCHES OF GROUNDNUT OIL, COCONUT OIL, AND CASHEW
+                PACKS.
               </Text>
             </View>
           </View>
@@ -293,9 +291,7 @@ export default function HomeScreen() {
           >
             <Text style={styles.productsTitle}>Our launch line</Text>
             <Text style={[styles.condensedCopy, styles.productsSub]}>
-              CHOOSE A RETAIL PACK OR SELECT A BULK QUANTITY FOR WHOLESALE ORDERS. PRESSED
-              WEEKLY FROM SUNFLOWER, GROUNDNUT, SESAME &amp; COCONUT, WITH FIVE SELECT
-              CASHEW PACKS.
+              EXPLORE OUR GROUNDNUT AND COCONUT OILS, PLUS FIVE SELECT CASHEW PACKS.
             </Text>
             <View style={styles.productsGrid}>
               {PRODUCTS.map((product) => (
@@ -335,7 +331,7 @@ export default function HomeScreen() {
               <View style={styles.ctaContent}>
                 <Text style={styles.ctaTitle}>Be part of our first pour</Text>
                 <Text style={[styles.condensedCopy, styles.ctaSub]}>
-                  RESERVE A FRESH WEEKLY PRESS BATCH OR PLACE A RETAIL OR WHOLESALE ORDER.
+                  EXPLORE OUR GROUNDNUT AND COCONUT OILS, PLUS OUR CASHEW PACKS.
                 </Text>
                 <View style={styles.ctaActions}>
                   <PillButton

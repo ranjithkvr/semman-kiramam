@@ -1,5 +1,5 @@
 export type ProductType = 'bottle' | 'jar' | 'tin';
-export type ProductCategory = 'oil' | 'cashew' | 'bulk';
+export type ProductCategory = 'oil' | 'cashew';
 
 export interface PackVariant {
   id: string;
@@ -25,6 +25,8 @@ export interface Product {
   description: string;
   uses: string;
   shelfLife: string;
+  /** Product image key from the image registry (used on home/product cards). */
+  imageKey?: string;
 }
 
 export interface CartItem {

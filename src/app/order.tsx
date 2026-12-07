@@ -1,3 +1,4 @@
+import { MaterialIcons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React, { useCallback, useMemo, useState } from 'react';
 import {
@@ -12,8 +13,10 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppHeader } from '../components/AppHeader';
+import { CartModal } from '../components/CartModal';
 import { CheckoutModal } from '../components/CheckoutModal';
-import { ProductArtwork } from '../components/ProductArtwork';
+import { PillButton } from '../components/PillButton';
+import { ProductCard } from '../components/ProductCard';
 import { Toast } from '../components/Toast';
 import { useCart } from '../context/CartContext';
 import { PRODUCTS } from '../data/products';
@@ -22,12 +25,12 @@ import type { Product, ProductCategory } from '../types';
 import { formatRupees } from '../utils/format';
 
 type CatalogFilter = ProductCategory | 'all';
+const MAX_CONTENT_WIDTH = 760;
 
 const FILTERS: { key: CatalogFilter; label: string }[] = [
   { key: 'all', label: 'All products' },
   { key: 'oil', label: 'Oils' },
   { key: 'cashew', label: 'Cashews' },
-  { key: 'bulk', label: 'Bulk' },
 ];
 
 export default function OrderScreen() {
@@ -35,11 +38,12 @@ export default function OrderScreen() {
   const cart = useCart();
   const [query, setQuery] = useState('');
   const [activeFilter, setActiveFilter] = useState<CatalogFilter>('all');
+  const [cartOpen, setCartOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
-  const columns = width >= 980 ? 4 : width >= 640 ? 3 : 2;
-  const contentWidth = Math.min(width, 960) - 32;
+  const columns = 2;
+  const contentWidth = Math.min(width, MAX_CONTENT_WIDTH) - 32;
   const cardWidth = (contentWidth - (columns - 1) * 14) / columns;
   const normalizedQuery = query.trim().toLowerCase();
 
@@ -68,10 +72,15 @@ export default function OrderScreen() {
   }, []);
 
   const openCart = useCallback(() => {
+    setCartOpen(true);
+  }, []);
+
+  const proceedToCheckout = useCallback(() => {
     if (cart.items.length === 0) {
       setToast('Your cart is empty.');
       return;
     }
+    setCartOpen(false);
     setCheckoutOpen(true);
   }, [cart.items.length]);
 
@@ -87,9 +96,11 @@ export default function OrderScreen() {
           ]}
         >
           <AppHeader
-            leftLabel="← HOME"
+            leftLabel="HOME"
+            leftIcon="arrow-back"
             onLeftPress={goHome}
             rightLabel="CART"
+            rightIcon="shopping-cart"
             rightBadge={cart.totalQuantity}
             onRightPress={openCart}
           />
@@ -98,12 +109,11 @@ export default function OrderScreen() {
             <Text style={styles.eyebrow}>FRESH FROM OUR MILL</Text>
             <Text style={styles.title}>Find your favourites.</Text>
             <Text style={styles.subtitle}>
-              Explore our cold-pressed oils and Panruti cashews.
+              Explore our groundnut oil, coconut oil, and select cashew packs.
             </Text>
 
             <View style={styles.searchBox}>
-              <View style={styles.searchIcon} />
-              <View style={styles.searchHandle} />
+              <MaterialIcons name="search" size={20} color={colors.muted} />
               <TextInput
                 accessibilityLabel="Search products"
                 placeholder="Search products"
@@ -121,7 +131,7 @@ export default function OrderScreen() {
                   onPress={() => setQuery('')}
                   style={styles.clearSearch}
                 >
-                  <Text style={styles.clearSearchText}>×</Text>
+                  <MaterialIcons name="close" size={18} color={colors.olive} />
                 </Pressable>
               ) : null}
             </View>
@@ -139,7 +149,14 @@ export default function OrderScreen() {
                     accessibilityRole="button"
                     accessibilityState={{ selected: active }}
                     onPress={() => setActiveFilter(filter.key)}
-                    style={[styles.filterChip, active && styles.filterChipActive]}
+                    style={({ pressed }) => [
+                      styles.filterChip,
+                      active && styles.filterChipActive,
+                      pressed &&
+                        (active
+                          ? styles.filterChipActivePressed
+                          : styles.filterChipPressed),
+                    ]}
                   >
                     <Text style={[styles.filterText, active && styles.filterTextActive]}>
                       {filter.label}
@@ -157,56 +174,12 @@ export default function OrderScreen() {
             {filteredProducts.length > 0 ? (
               <View style={styles.grid}>
                 {filteredProducts.map((product) => (
-                  <Pressable
+                  <View
                     key={product.id}
-                    accessibilityRole="button"
-                    accessibilityLabel={`View ${product.name}`}
-                    onPress={() => openProduct(product)}
-                    style={({ pressed }) => [
-                      styles.card,
-                      { width: cardWidth },
-                      pressed && styles.cardPressed,
-                    ]}
+                    style={[styles.cardCell, { width: cardWidth }]}
                   >
-                    <View style={styles.artwork}>
-                      <View
-                        style={[
-                          styles.availability,
-                          product.orderable
-                            ? styles.available
-                            : styles.comingSoon,
-                        ]}
-                      >
-                        <Text
-                          style={[
-                            styles.availabilityText,
-                            !product.orderable && styles.comingSoonText,
-                          ]}
-                        >
-                          {product.orderable ? 'AVAILABLE' : 'COMING SOON'}
-                        </Text>
-                      </View>
-                      <ProductArtwork product={product} size={106} />
-                    </View>
-                    <View style={styles.cardDetails}>
-                      <Text style={styles.productName} numberOfLines={2}>
-                        {product.name}
-                      </Text>
-                      <Text style={styles.productSize} numberOfLines={1}>
-                        {product.sizes}
-                      </Text>
-                      <View style={styles.productFooter}>
-                        <Text style={styles.productPrice}>
-                          {product.variants[0]
-                            ? `From ${formatRupees(product.variants[0].price)}`
-                            : 'Ask for details'}
-                        </Text>
-                        <View style={styles.arrowButton}>
-                          <Text style={styles.arrowText}>›</Text>
-                        </View>
-                      </View>
-                    </View>
-                  </Pressable>
+                    <ProductCard product={product} onPress={openProduct} />
+                  </View>
                 ))}
               </View>
             ) : (
@@ -215,16 +188,15 @@ export default function OrderScreen() {
                 <Text style={styles.emptyCopy}>
                   Try another search or choose a different category.
                 </Text>
-                <Pressable
-                  accessibilityRole="button"
+                <PillButton
+                  label="Show all products"
                   onPress={() => {
                     setQuery('');
                     setActiveFilter('all');
                   }}
+                  small
                   style={styles.resetButton}
-                >
-                  <Text style={styles.resetText}>Show all products</Text>
-                </Pressable>
+                />
               </View>
             )}
           </View>
@@ -235,7 +207,7 @@ export default function OrderScreen() {
             accessibilityRole="button"
             accessibilityLabel={`View cart, ${cart.totalQuantity} items, ${formatRupees(cart.subtotal)}`}
             onPress={openCart}
-            style={styles.cartBar}
+            style={({ pressed }) => [styles.cartBar, pressed && styles.cartBarPressed]}
           >
             <View style={styles.cartCountBubble}>
               <Text style={styles.cartCountText}>{cart.totalQuantity}</Text>
@@ -244,16 +216,28 @@ export default function OrderScreen() {
               View your cart
             </Text>
             <Text style={styles.cartBarTotal}>{formatRupees(cart.subtotal)}</Text>
-            <Text style={styles.cartBarArrow}>›</Text>
+            <MaterialIcons name="chevron-right" size={23} color={colors.white} />
           </Pressable>
         ) : null}
       </SafeAreaView>
 
+      <CartModal
+        visible={cartOpen}
+        items={cart.items}
+        total={cart.subtotal}
+        onClose={() => setCartOpen(false)}
+        onUpdateQuantity={cart.updateQuantity}
+        onRemove={cart.removeItem}
+        onCheckout={proceedToCheckout}
+      />
       <CheckoutModal
         visible={checkoutOpen}
         items={cart.items.map((item) => ({ ...item }))}
         onClose={() => setCheckoutOpen(false)}
-        onOrderSent={(message) => setToast(message)}
+        onOrderSent={(message) => {
+          cart.clear();
+          setToast(message);
+        }}
       />
       <Toast message={toast} onHide={() => setToast(null)} />
     </View>
@@ -276,7 +260,7 @@ const styles = StyleSheet.create({
   },
   content: {
     width: '100%',
-    maxWidth: 960,
+    maxWidth: MAX_CONTENT_WIDTH,
     alignSelf: 'center',
     paddingHorizontal: 16,
     paddingTop: 16,
@@ -311,23 +295,6 @@ const styles = StyleSheet.create({
     borderColor: colors.line,
     backgroundColor: colors.white,
   },
-  searchIcon: {
-    width: 14,
-    height: 14,
-    borderRadius: 7,
-    borderWidth: 1.8,
-    borderColor: colors.muted,
-  },
-  searchHandle: {
-    position: 'absolute',
-    left: 28,
-    top: 31,
-    width: 7,
-    height: 2,
-    borderRadius: 1,
-    backgroundColor: colors.muted,
-    transform: [{ rotate: '45deg' }],
-  },
   searchInput: {
     flex: 1,
     minWidth: 0,
@@ -345,12 +312,6 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     backgroundColor: colors.beige,
   },
-  clearSearchText: {
-    marginTop: -2,
-    fontSize: 22,
-    lineHeight: 24,
-    color: colors.olive,
-  },
   filters: {
     gap: 9,
     paddingVertical: 16,
@@ -364,8 +325,15 @@ const styles = StyleSheet.create({
     backgroundColor: colors.white,
   },
   filterChipActive: {
-    borderColor: colors.olive,
-    backgroundColor: colors.olive,
+    borderColor: colors.red,
+    backgroundColor: colors.red,
+  },
+  filterChipPressed: {
+    backgroundColor: colors.beige,
+  },
+  filterChipActivePressed: {
+    borderColor: colors.redDeep,
+    backgroundColor: colors.redDeep,
   },
   filterText: {
     fontFamily: fonts.condensedSemi,
@@ -399,91 +367,8 @@ const styles = StyleSheet.create({
     columnGap: 14,
     rowGap: 14,
   },
-  card: {
-    overflow: 'hidden',
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.white,
-    ...shadow.soft,
-  },
-  cardPressed: {
-    opacity: 0.88,
-    transform: [{ scale: 0.985 }],
-  },
-  artwork: {
-    height: 148,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#29251F',
-  },
-  availability: {
-    position: 'absolute',
-    top: 9,
-    left: 9,
-    zIndex: 1,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 999,
-  },
-  available: {
-    backgroundColor: colors.green,
-  },
-  comingSoon: {
-    backgroundColor: '#F3E8D4',
-  },
-  availabilityText: {
-    fontFamily: fonts.condensedBold,
-    fontSize: 10,
-    letterSpacing: 0.7,
-    color: colors.white,
-  },
-  comingSoonText: {
-    color: colors.espresso,
-  },
-  cardDetails: {
-    paddingHorizontal: 11,
-    paddingTop: 11,
-    paddingBottom: 12,
-  },
-  productName: {
-    minHeight: 40,
-    fontFamily: fonts.displayBold,
-    fontSize: 14,
-    lineHeight: 19,
-    color: colors.espresso,
-  },
-  productSize: {
-    marginTop: 2,
-    fontFamily: fonts.condensed,
-    fontSize: 13,
-    color: colors.muted,
-  },
-  productFooter: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginTop: 10,
-  },
-  productPrice: {
-    flexShrink: 1,
-    fontFamily: fonts.condensedBold,
-    fontSize: 14,
-    color: colors.olive,
-  },
-  arrowButton: {
-    width: 28,
-    height: 28,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 14,
-    backgroundColor: colors.red,
-  },
-  arrowText: {
-    marginTop: -3,
-    fontSize: 23,
-    lineHeight: 27,
-    color: colors.white,
+  cardCell: {
+    flexGrow: 0,
   },
   emptyState: {
     alignItems: 'center',
@@ -504,17 +389,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     color: colors.muted,
   },
-  resetButton: {
-    marginTop: 18,
-    paddingHorizontal: 18,
-    paddingVertical: 10,
-    borderRadius: 999,
-    backgroundColor: colors.olive,
-  },
-  resetText: {
-    fontFamily: fonts.condensedBold,
-    color: colors.white,
-  },
+  resetButton: { marginTop: 18 },
   cartBar: {
     position: 'absolute',
     right: 16,
@@ -524,9 +399,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
-    borderRadius: 18,
-    backgroundColor: colors.olive,
+    borderRadius: 999,
+    backgroundColor: colors.red,
     ...shadow.card,
+  },
+  cartBarPressed: {
+    backgroundColor: colors.redDeep,
   },
   cartCountBubble: {
     width: 28,
@@ -552,12 +430,6 @@ const styles = StyleSheet.create({
     marginRight: 7,
     fontFamily: fonts.displayBold,
     fontSize: 16,
-    color: colors.white,
-  },
-  cartBarArrow: {
-    marginTop: -3,
-    fontSize: 25,
-    lineHeight: 28,
     color: colors.white,
   },
 });

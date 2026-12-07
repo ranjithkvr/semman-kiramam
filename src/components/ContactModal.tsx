@@ -78,7 +78,7 @@ export function ContactModal({ visible, onClose, onSubmit }: ContactModalProps) 
             <Text style={styles.title}>Tell us what you need.</Text>
             <Text style={styles.subtitle}>
               We are pressing our launch batches now. Share the oils or cashew packs you would
-              like to try and our Panruti mill team will reply.
+              like to try and our team will reply.
             </Text>
             <Pressable
               accessibilityRole="button"
