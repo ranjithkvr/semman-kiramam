@@ -16,7 +16,7 @@ requires a paid GitHub plan unless the generated site is published from a
 separate public repository. Do not make this source repository public without
 reviewing and approving that visibility change. The owner has authorized making
 this repository public, but the visibility change still needs to be applied in
-GitHub; until Pages is enabled, `GITHUB_PAGES_ENABLED` must remain unset and the
+GitHub; until Pages is enabled, `PAGES_DEPLOY_ENABLED` must remain unset and the
 deployment job will be skipped.
 
 ## Recommended promotion flow
@@ -72,7 +72,7 @@ serves production from the repository Pages root.
    `/dev/`, `/qa/`, and `/stage/` beneath that URL. If using a custom domain or
    a differently named repository, update `EXPO_BASE_URL` and the Pages
    destination in `.github/workflows/ci-deploy.yml`.
-   Set repository variable `GITHUB_PAGES_ENABLED` to `true` after Pages is
+   Set repository variable `PAGES_DEPLOY_ENABLED` to `true` after Pages is
    enabled; otherwise the deployment job remains skipped.
 4. Configure the GitHub Environments `development`, `qa`, `staging`, and
    `production`. Add required reviewers to `staging` and `production`, and
