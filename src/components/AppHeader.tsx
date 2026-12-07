@@ -11,6 +11,10 @@ interface AppHeaderProps {
   rightLabel?: string;
   onRightPress?: () => void;
   rightBadge?: number;
+  homeNavigation?: boolean;
+  onHomePress?: () => void;
+  onAboutPress?: () => void;
+  onProductsPress?: () => void;
 }
 
 export function AppHeader({
@@ -19,49 +23,85 @@ export function AppHeader({
   rightLabel = 'ORDER',
   onRightPress,
   rightBadge,
+  homeNavigation = false,
+  onHomePress,
+  onAboutPress,
+  onProductsPress,
 }: AppHeaderProps) {
+  const logo = (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Semman Kiramam home"
+      onPress={() => router.navigate('/')}
+      style={({ pressed }) => pressed && styles.logoPressed}
+    >
+      <Image source={IMAGES.logo} style={styles.logo} resizeMode="contain" />
+    </Pressable>
+  );
+
+  const homeLink = (label: string, onPress?: () => void) => (
+    <Pressable
+      key={label}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      hitSlop={8}
+      onPress={onPress}
+      style={label === 'ORDER' ? styles.homeOrderPill : undefined}
+    >
+      <Text style={[styles.link, label === 'ORDER' && styles.homeOrderText]}>{label}</Text>
+    </Pressable>
+  );
+
   return (
     <View style={styles.wrap}>
-      <View style={styles.inner}>
-        <View style={styles.side}>
-          {onLeftPress ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={leftLabel}
-              hitSlop={10}
-              onPress={onLeftPress}
-            >
-              <Text style={styles.link}>{leftLabel}</Text>
-            </Pressable>
-          ) : null}
-        </View>
+      {homeNavigation ? (
+        <>
+          <View style={styles.logoRow}>{logo}</View>
+          <View style={styles.homeNavRow}>
+            {homeLink('HOME', onHomePress)}
+            {homeLink('ABOUT', onAboutPress)}
+          </View>
+          <View style={styles.homeNavRow}>
+            {homeLink('PRODUCTS', onProductsPress)}
+            {homeLink('CONTACT', onLeftPress)}
+            {homeLink('ORDER', onRightPress)}
+          </View>
+        </>
+      ) : (
+        <View style={styles.inner}>
+          <View style={styles.side}>
+            {onLeftPress ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={leftLabel}
+                hitSlop={10}
+                onPress={onLeftPress}
+              >
+                <Text style={styles.link}>{leftLabel}</Text>
+              </Pressable>
+            ) : null}
+          </View>
 
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Semman Kiramam home"
-          onPress={() => router.navigate('/')}
-          style={({ pressed }) => pressed && styles.logoPressed}
-        >
-          <Image source={IMAGES.logo} style={styles.logo} resizeMode="contain" />
-        </Pressable>
+          {logo}
 
-        <View style={[styles.side, styles.sideRight]}>
-          {onRightPress ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={rightLabel}
-              hitSlop={8}
-              onPress={onRightPress}
-              style={({ pressed }) => [styles.orderPill, pressed && styles.orderPressed]}
-            >
-              <Text style={styles.orderText}>
-                {rightLabel}
-                {rightBadge ? ` ${rightBadge}` : ''}
-              </Text>
-            </Pressable>
-          ) : null}
+          <View style={[styles.side, styles.sideRight]}>
+            {onRightPress ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={rightLabel}
+                hitSlop={8}
+                onPress={onRightPress}
+                style={({ pressed }) => [styles.orderPill, pressed && styles.orderPressed]}
+              >
+                <Text style={styles.orderText}>
+                  {rightLabel}
+                  {rightBadge ? ` ${rightBadge}` : ''}
+                </Text>
+              </Pressable>
+            ) : null}
+          </View>
         </View>
-      </View>
+      )}
     </View>
   );
 }
@@ -71,7 +111,27 @@ const styles = StyleSheet.create({
     backgroundColor: colors.cream,
     paddingHorizontal: 16,
     paddingTop: 6,
-    paddingBottom: 10,
+    paddingBottom: 8,
+  },
+  logoRow: {
+    alignItems: 'center',
+    marginBottom: 4,
+  },
+  homeNavRow: {
+    minHeight: 24,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 24,
+  },
+  homeOrderPill: {
+    backgroundColor: colors.red,
+    borderRadius: 999,
+    paddingHorizontal: 14,
+    paddingVertical: 4,
+  },
+  homeOrderText: {
+    color: colors.white,
   },
   inner: {
     flexDirection: 'row',
@@ -95,7 +155,7 @@ const styles = StyleSheet.create({
     color: colors.olive,
   },
   logo: {
-    width: 136,
+    width: 168,
     height: 76,
   },
   logoPressed: {

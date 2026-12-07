@@ -19,7 +19,7 @@ export function ProductCard({ product, onPress }: ProductCardProps) {
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}
     >
       <View style={styles.artwork}>
-        <ProductArtwork product={product} size={96} />
+        <ProductArtwork product={product} size={148} />
       </View>
       <Text style={styles.upper} numberOfLines={2}>
         {product.upper}
@@ -39,22 +39,22 @@ export function ProductCard({ product, onPress }: ProductCardProps) {
 const styles = StyleSheet.create({
   card: {
     flex: 1,
-    minHeight: 232,
-    borderRadius: 20,
-    paddingHorizontal: 10,
-    paddingTop: 16,
-    paddingBottom: 12,
+    borderRadius: 22,
+    paddingHorizontal: 14,
+    paddingTop: 26,
+    paddingBottom: 22,
     alignItems: 'center',
-    backgroundColor: 'rgba(250, 246, 241, 0.5)',
+    backgroundColor: 'transparent',
   },
   pressed: {
     backgroundColor: colors.cream,
     opacity: 0.92,
   },
   artwork: {
-    height: 128,
+    height: 158,
     justifyContent: 'center',
     alignItems: 'center',
+    marginBottom: 14,
   },
   upper: {
     fontFamily: fonts.condensedBold,

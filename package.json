@@ -31,6 +31,10 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
+    "sync:web": "node scripts/sync-web-home.mjs",
+    "prestart": "npm run sync:web",
+    "preweb": "npm run sync:web",
+    "export:web": "npm run sync:web && expo export --platform web",
     "typecheck": "tsc --noEmit"
   },
   "private": true

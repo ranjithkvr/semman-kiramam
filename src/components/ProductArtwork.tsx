@@ -19,7 +19,7 @@ export function ProductArtwork({ product, size = 130 }: ProductArtworkProps) {
   const { type, fill, labelBg, accent } = product;
 
   return (
-    <Svg width={size} height={height} viewBox="0 0 110 150" accessible={false}>
+    <Svg width={size} height={height} viewBox="0 0 110 150">
       {type === 'tin' ? (
         <>
           <Rect x="26" y="10" width="16" height="8" rx="2" fill="#8C867A" />

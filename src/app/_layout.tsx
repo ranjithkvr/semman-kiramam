@@ -38,6 +38,7 @@ export default function RootLayout() {
         >
           <Stack.Screen name="index" />
           <Stack.Screen name="order" options={{ animation: 'slide_from_right' }} />
+          <Stack.Screen name="product" options={{ animation: 'slide_from_right' }} />
         </Stack>
       </CartProvider>
     </SafeAreaProvider>

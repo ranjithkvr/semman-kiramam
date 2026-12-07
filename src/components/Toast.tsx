@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { Animated, StyleSheet, Text } from 'react-native';
+import { Animated, Platform, StyleSheet, Text } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colors, fonts } from '../theme';
@@ -21,14 +21,30 @@ export function Toast({ message, onHide }: ToastProps) {
     opacity.setValue(0);
     translateY.setValue(16);
     Animated.parallel([
-      Animated.timing(opacity, { toValue: 1, duration: 220, useNativeDriver: true }),
-      Animated.timing(translateY, { toValue: 0, duration: 260, useNativeDriver: true }),
+      Animated.timing(opacity, {
+        toValue: 1,
+        duration: 220,
+        useNativeDriver: Platform.OS !== 'web',
+      }),
+      Animated.timing(translateY, {
+        toValue: 0,
+        duration: 260,
+        useNativeDriver: Platform.OS !== 'web',
+      }),
     ]).start();
 
     const timer = setTimeout(() => {
       Animated.parallel([
-        Animated.timing(opacity, { toValue: 0, duration: 240, useNativeDriver: true }),
-        Animated.timing(translateY, { toValue: 12, duration: 240, useNativeDriver: true }),
+        Animated.timing(opacity, {
+          toValue: 0,
+          duration: 240,
+          useNativeDriver: Platform.OS !== 'web',
+        }),
+        Animated.timing(translateY, {
+          toValue: 12,
+          duration: 240,
+          useNativeDriver: Platform.OS !== 'web',
+        }),
       ]).start(({ finished }) => {
         if (finished) hideRef.current();
       });

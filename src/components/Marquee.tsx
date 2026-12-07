@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, Platform, StyleSheet, Text, View } from 'react-native';
 
 import { colors, fonts } from '../theme';
 
@@ -50,7 +50,7 @@ export function Marquee() {
         toValue: -groupWidth,
         duration: Math.max(14000, groupWidth * 26),
         easing: Easing.linear,
-        useNativeDriver: true,
+        useNativeDriver: Platform.OS !== 'web',
       })
     );
     animation.start();

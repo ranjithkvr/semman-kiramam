@@ -27,7 +27,6 @@ export function SunflowerArt({ size = 200 }: { size?: number }) {
       width={size}
       height={size}
       viewBox="0 0 360 360"
-      accessible={false}
     >
       <Path
         d="M180 220C176 262 164 306 146 348"

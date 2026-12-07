@@ -1,6 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import {
   Image,
   LayoutAnimation,
@@ -46,12 +46,6 @@ const CERT_BADGES = [
   { kind: 'clock', label: 'ZERO CHEMICALS' },
 ] as const;
 
-const COLLAGE_PHOTOS = [
-  { key: 'peanuts', image: IMAGES.peanutsSort, label: 'Hand-selected groundnuts' },
-  { key: 'press', image: IMAGES.woodPress, label: 'Traditional wood pressing' },
-  { key: 'pour', image: IMAGES.oilPour, label: 'Freshly poured cold-pressed oil' },
-] as const;
-
 function CertBadge({ kind, label }: { kind: (typeof CERT_BADGES)[number]['kind']; label: string }) {
   return (
     <View style={styles.certBadge}>
@@ -63,7 +57,7 @@ function CertBadge({ kind, label }: { kind: (typeof CERT_BADGES)[number]['kind']
 
 function LeafMark() {
   return (
-    <Svg width={44} height={19} viewBox="0 0 50 21" accessible={false}>
+    <Svg width={44} height={19} viewBox="0 0 50 21">
       <Path
         d="M25 18C18 18 7 14 2 5C12 4 20 8 25 16C30 8 38 4 48 5C43 14 32 18 25 18Z"
         fill={colors.olive}
@@ -103,20 +97,31 @@ function RouteMap() {
 }
 
 export default function HomeScreen() {
-  const { width } = useWindowDimensions();
-  const isWide = width >= 720;
-  const heroTitleSize = Math.min(58, width * 0.112);
-  const aboutTitleSize = Math.min(40, width * 0.086);
-  const productCellWidth = isWide ? ('32%' as const) : ('48.5%' as const);
-  const sunflowerSize = Math.min(170, width * 0.41);
-  const bottleSize = Math.min(150, width * 0.36);
+  const { width, height } = useWindowDimensions();
+  const heroTitleSize = Math.max(50.4, Math.min(110.4, width * 0.07));
+  const aboutTitleSize = Math.max(34.4, Math.min(61.6, width * 0.043));
+  const productCellWidth = width <= 520
+    ? ('100%' as const)
+    : ('32%' as const);
+  const sunflowerSize = Math.min(210, width * 0.54);
+  const bottleSize = Math.min(210, width * 0.54);
 
   const [contactOpen, setContactOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [openFaqs, setOpenFaqs] = useState<number[]>([0]);
+  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const sectionPositions = useRef({ about: 0, products: 0 });
+
+  const scrollTo = useCallback((section: 'top' | 'about' | 'products') => {
+    const y = section === 'top' ? 0 : sectionPositions.current[section];
+    scrollRef.current?.scrollTo({
+      y,
+      animated: true,
+    });
+  }, []);
 
   const openProduct = useCallback((product: Product) => {
-    router.push({ pathname: '/order', params: { product: product.id } });
+    router.push({ pathname: '/product', params: { product: product.id } });
   }, []);
 
   const toggleFaq = useCallback((index: number) => {
@@ -152,29 +157,34 @@ export default function HomeScreen() {
     <View style={styles.root}>
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
         <ScrollView
+          ref={scrollRef}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.scrollContent}
         >
           <AppHeader
+            homeNavigation
             onLeftPress={() => setContactOpen(true)}
             rightLabel="ORDER"
             onRightPress={() => router.push('/order')}
+            onHomePress={() => scrollTo('top')}
+            onAboutPress={() => scrollTo('about')}
+            onProductsPress={() => scrollTo('products')}
           />
 
           {/* Hero */}
-          <View style={[styles.hero, styles.container]}>
-            <View style={styles.certRow}>
+          <View style={[styles.hero, styles.container, { minHeight: Math.max(560, height - 200) }]}>
+            <View style={[styles.certRow, styles.heroForeground]}>
               {CERT_BADGES.map((badge) => (
                 <CertBadge key={badge.label} kind={badge.kind} label={badge.label} />
               ))}
             </View>
 
-            <Text style={[styles.heroTitle, { fontSize: heroTitleSize, lineHeight: heroTitleSize * 0.97 }]}>
+            <Text style={[styles.heroTitle, styles.heroForeground, { fontSize: heroTitleSize, lineHeight: heroTitleSize * 0.97 }]}>
               Your <Text style={styles.accent}>Cold-Pressed</Text>
               {'\n'}Oil & Cashew{'\n'}Collection
             </Text>
 
-            <Text style={[styles.condensedCopy, styles.heroCopy]}>
+            <Text style={[styles.condensedCopy, styles.heroCopy, styles.heroForeground]}>
               A NEW FARM-TO-BOTTLE MILL IN TAMIL NADU — SOURCING FRESH SUNFLOWER,
               GROUNDNUT, AND CASHEW HARVESTS FOR PURER AROMA, THEN WOOD-PRESSING AND
               BOTTLING EVERY FIRST BATCH UNDER ONE ROOF.
@@ -183,11 +193,11 @@ export default function HomeScreen() {
             <PillButton
               label="Place an order"
               onPress={() => router.push('/order')}
-              style={styles.heroCta}
+              style={[styles.heroCta, styles.heroForeground]}
             />
 
-            <View style={styles.heroArtRow}>
-              <View style={styles.heroSunflower}>
+            <View style={styles.heroArtRow} pointerEvents="none">
+              <View style={[styles.heroSunflower, { width: sunflowerSize, height: sunflowerSize }]}>
                 <SunflowerArt size={sunflowerSize} />
               </View>
               <View
@@ -210,7 +220,12 @@ export default function HomeScreen() {
           <Marquee />
 
           {/* About */}
-          <View style={[styles.aboutSection, styles.container]}>
+          <View
+            style={[styles.aboutSection, styles.container]}
+            onLayout={(event) => {
+              sectionPositions.current.about = event.nativeEvent.layout.y;
+            }}
+          >
             <RouteMap />
             <Text style={[styles.aboutTitle, { fontSize: aboutTitleSize, lineHeight: aboutTitleSize * 1.04 }]}>
               <Text style={styles.accent}>Starting fresh.</Text>
@@ -221,37 +236,6 @@ export default function HomeScreen() {
               FROM TAMIL NADU FARMERS, SUN-CURE EVERY SUNFLOWER, GROUNDNUT, AND CASHEW
               HARVEST, AND WOOD-PRESS SMALL FRESH BATCHES EVERY WEEK.
             </Text>
-
-            <View style={styles.harvestFrame}>
-              <Image
-                source={IMAGES.harvestFarm}
-                style={styles.photoFill}
-                accessibilityLabel="Sunlit groundnut crop growing on a farm"
-              />
-              <View style={styles.originStamp}>
-                <Text style={styles.stampTop}>TAMIL NADU</Text>
-                <Text style={styles.stampBottom}>GROWN</Text>
-              </View>
-            </View>
-
-            <View style={styles.collageRow}>
-              {COLLAGE_PHOTOS.map((item, index) => (
-                <View
-                  key={item.key}
-                  style={[
-                    styles.collageCard,
-                    index === 1 && styles.collageCardLift,
-                    index === 2 && styles.collageCardTilt,
-                  ]}
-                >
-                  <Image
-                    source={item.image}
-                    style={styles.photoFill}
-                    accessibilityLabel={item.label}
-                  />
-                </View>
-              ))}
-            </View>
           </View>
 
           {/* Debut collections */}
@@ -301,7 +285,12 @@ export default function HomeScreen() {
           </View>
 
           {/* Products */}
-          <View style={[styles.productsSection, styles.container]}>
+          <View
+            style={[styles.productsSection, styles.container]}
+            onLayout={(event) => {
+              sectionPositions.current.products = event.nativeEvent.layout.y;
+            }}
+          >
             <Text style={styles.productsTitle}>Our launch line</Text>
             <Text style={[styles.condensedCopy, styles.productsSub]}>
               CHOOSE A RETAIL PACK OR SELECT A BULK QUANTITY FOR WHOLESALE ORDERS. PRESSED
@@ -442,9 +431,11 @@ const styles = StyleSheet.create({
 
   /* Hero */
   hero: {
+    position: 'relative',
+    overflow: 'hidden',
     paddingHorizontal: 20,
     paddingTop: 18,
-    paddingBottom: 24,
+    paddingBottom: 28,
     alignItems: 'center',
   },
   certRow: {
@@ -453,6 +444,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 12,
     marginBottom: 16,
+  },
+  heroForeground: {
+    zIndex: 1,
   },
   certBadge: {
     flexDirection: 'row',
@@ -481,17 +475,24 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   heroArtRow: {
-    width: '100%',
-    marginTop: 22,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-around',
-    gap: 12,
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: 210,
+    zIndex: 0,
   },
   heroSunflower: {
+    position: 'absolute',
+    left: -58,
+    bottom: -16,
+    opacity: 0.24,
     transform: [{ rotate: '-6deg' }],
   },
   heroBottleWrap: {
+    position: 'absolute',
+    right: -52,
+    bottom: 4,
     overflow: 'hidden',
     borderWidth: 2,
     borderStyle: 'dashed',
@@ -499,6 +500,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.beige,
     alignItems: 'center',
     justifyContent: 'center',
+    opacity: 0.24,
   },
   heroHalo: {
     position: 'absolute',
@@ -518,8 +520,8 @@ const styles = StyleSheet.create({
   aboutSection: {
     backgroundColor: colors.beige,
     paddingHorizontal: 22,
-    paddingTop: 60,
-    paddingBottom: 54,
+    paddingTop: 110,
+    paddingBottom: 110,
     alignItems: 'center',
     overflow: 'hidden',
   },
@@ -535,66 +537,6 @@ const styles = StyleSheet.create({
     marginTop: 16,
     textAlign: 'center',
     zIndex: 2,
-  },
-  harvestFrame: {
-    width: '100%',
-    aspectRatio: 16 / 10,
-    borderRadius: 18,
-    overflow: 'hidden',
-    marginTop: 28,
-    backgroundColor: colors.beigeDeep,
-  },
-  photoFill: {
-    width: '100%',
-    height: '100%',
-  },
-  originStamp: {
-    position: 'absolute',
-    right: 10,
-    bottom: 10,
-    backgroundColor: colors.cream,
-    borderWidth: 2,
-    borderStyle: 'dashed',
-    borderColor: colors.red,
-    borderRadius: 6,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    transform: [{ rotate: '-7deg' }],
-  },
-  stampTop: {
-    fontFamily: fonts.condensedBold,
-    fontSize: 10,
-    letterSpacing: 1,
-    color: colors.olive,
-    textAlign: 'center',
-  },
-  stampBottom: {
-    fontFamily: fonts.condensedBold,
-    fontSize: 10,
-    letterSpacing: 1,
-    color: colors.red,
-    textAlign: 'center',
-  },
-  collageRow: {
-    flexDirection: 'row',
-    gap: 8,
-    marginTop: 10,
-    width: '100%',
-  },
-  collageCard: {
-    flex: 1,
-    aspectRatio: 1,
-    borderRadius: 14,
-    overflow: 'hidden',
-    borderWidth: 3,
-    borderColor: colors.cream,
-    backgroundColor: colors.beigeDeep,
-  },
-  collageCardLift: {
-    transform: [{ rotate: '3deg' }],
-  },
-  collageCardTilt: {
-    transform: [{ rotate: '-3deg' }],
   },
 
   /* Brands */
@@ -688,13 +630,13 @@ const styles = StyleSheet.create({
   productsSection: {
     backgroundColor: colors.beige,
     paddingHorizontal: 16,
-    paddingTop: 52,
-    paddingBottom: 48,
+    paddingTop: 78,
+    paddingBottom: 78,
     alignItems: 'center',
   },
   productsTitle: {
     fontFamily: fonts.display,
-    fontSize: 36,
+    fontSize: 40,
     letterSpacing: -1.4,
     color: colors.red,
     textAlign: 'center',

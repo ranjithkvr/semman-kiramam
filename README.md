@@ -18,13 +18,15 @@ repository root; this folder is the mobile codebase.
 
 ```bash
 npm install
-npx expo start        # then press a / i, or scan the QR code in Expo Go
+npm start             # then press a / i, or scan the QR code in Expo Go
+npm run web           # web homepage mirrors the HTML site; order uses the app screen
 ```
 
 Other commands:
 
 ```bash
 npm run typecheck                 # tsc --noEmit
+npm run export:web                # static web export with the HTML homepage
 npx expo export --platform android # production bundle check
 ```
 
@@ -32,12 +34,13 @@ npx expo export --platform android # production bundle check
 
 | Route | Screen | Purpose |
 | --- | --- | --- |
-| `/` | `src/app/index.tsx` | Home: hero, about, debut collections, mill showcase, product grid, FAQ, CTA, footer, inquiry modal |
-| `/order?product=<id>` | `src/app/order.tsx` | Product detail, pack variants, quantity, cart, payment and WhatsApp checkout |
+| `/` | `src/app/index.tsx` (native), `src/app/index.web.tsx` (web) | Native home or the existing HTML landing page |
+| `/order` | `src/app/order.tsx` | Searchable catalog with category filters and cart summary |
+| `/product?product=<id>` | `src/app/product.tsx` | Product details, pack variants, quantity, cart, payment and WhatsApp checkout on all platforms |
 
-The order screen accepts a product id (for example `groundnut-oil` or
-`cashew-w180-500g`). Without a parameter it opens Groundnut Oil, matching the
-web order page.
+The product screen accepts a product id (for example `groundnut-oil` or
+`cashew-w180-500g`) or a product name from the HTML catalog. Products that are
+not yet available for online ordering remain visible and link to WhatsApp support.
 
 ## Structure
 
@@ -69,3 +72,9 @@ Phone, WhatsApp number, UPI id, email and address live in
 
 No payment is processed inside the app; the existing UPI/WhatsApp flow from the
 website is preserved.
+
+The web homepage is synchronized from the repository-root `index.html`,
+`styles.css`, `script.js`, and its image assets before `npm start`, `npm run
+web`, or `npm run export:web`. Order links open the Expo `/order` catalog, and
+specific product links open `/product`, so shopping uses the same screens as
+iOS and Android.
