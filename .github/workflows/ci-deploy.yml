@@ -71,7 +71,7 @@ jobs:
             --non-interactive
 
   deploy:
-    if: github.event_name == 'push' && vars.GITHUB_PAGES_ENABLED == 'true'
+    if: github.event_name == 'push' && vars.PAGES_DEPLOY_ENABLED == 'true'
     needs: quality
     runs-on: ubuntu-latest
     concurrency:
