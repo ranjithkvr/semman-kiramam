@@ -42,7 +42,7 @@ export default function OrderScreen() {
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
-  const columns = 2;
+  const columns = width <= 520 ? 1 : 2;
   const contentWidth = Math.min(width, MAX_CONTENT_WIDTH) - 32;
   const cardWidth = (contentWidth - (columns - 1) * 14) / columns;
   const normalizedQuery = query.trim().toLowerCase();

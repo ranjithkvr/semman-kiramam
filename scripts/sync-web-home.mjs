@@ -258,6 +258,12 @@ const PRODUCT_CARD_STYLES = `
 .products-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
+
+@media (max-width: 520px) {
+  .products-grid {
+    grid-template-columns: 1fr;
+  }
+}
 `;
 
 async function exists(path) {
