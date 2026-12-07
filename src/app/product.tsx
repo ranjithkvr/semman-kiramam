@@ -1,4 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
+import { MaterialIcons } from '@expo/vector-icons';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Image,
@@ -9,9 +10,9 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Svg, { Circle, Path } from 'react-native-svg';
 
 import { AppHeader } from '../components/AppHeader';
+import { CartModal } from '../components/CartModal';
 import { CheckoutModal } from '../components/CheckoutModal';
 import { PillButton } from '../components/PillButton';
 import { ProductArtwork } from '../components/ProductArtwork';
@@ -34,11 +35,11 @@ const TABS: { key: TabKey; label: string }[] = [
 ];
 
 const SERVICE_BENEFITS = [
-  { icon: '↗', title: 'Freshly packed', copy: 'Prepared in small batches' },
-  { icon: '◎', title: 'Customer support', copy: 'Order assistance on WhatsApp' },
-  { icon: '◇', title: 'Careful packing', copy: 'Prepared for safe delivery' },
-  { icon: '✓', title: 'Quality checked', copy: 'Checked before dispatch' },
-];
+  { icon: 'inventory', title: 'Freshly packed', copy: 'Prepared in small batches' },
+  { icon: 'support-agent', title: 'Customer support', copy: 'Order assistance on WhatsApp' },
+  { icon: 'local-shipping', title: 'Careful packing', copy: 'Prepared for safe delivery' },
+  { icon: 'verified', title: 'Quality checked', copy: 'Checked before dispatch' },
+] as const;
 
 const HIGHLIGHTS = [
   {
@@ -69,8 +70,8 @@ const PRODUCT_FAQS = [
     a: 'Select the pack size above, then enter your quantity before placing your order.',
   },
   {
-    q: 'Can I place a wholesale order?',
-    a: 'Yes. Choose your required quantity and contact us on WhatsApp for bulk order availability.',
+    q: 'Which products can I order?',
+    a: 'Our catalog features groundnut oil, coconut oil, and select cashew packs. Availability and pack details appear on each product.',
   },
   {
     q: 'How do I pay?',
@@ -105,6 +106,7 @@ export default function OrderScreen() {
   );
   const [activeTab, setActiveTab] = useState<TabKey>('description');
   const [openDetail, setOpenDetail] = useState<number | null>(0);
+  const [cartOpen, setCartOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [checkoutItems, setCheckoutItems] = useState<CartItem[]>([]);
   const [cartStatus, setCartStatus] = useState('');
@@ -155,6 +157,7 @@ export default function OrderScreen() {
     if (!selectedVariant || !product) return;
     cart.addItem(product.id, product.name, selectedVariant, quantity);
     setCartStatus(`${quantity} × ${selectedVariant.name} added to cart.`);
+    setCartOpen(true);
   }, [cart, product, quantity, selectedVariant]);
 
   const buyNow = useCallback(() => {
@@ -172,11 +175,16 @@ export default function OrderScreen() {
   }, [product, quantity, selectedVariant]);
 
   const openCart = useCallback(() => {
+    setCartOpen(true);
+  }, []);
+
+  const proceedToCheckout = useCallback(() => {
     if (cart.items.length === 0) {
       setToast('Your cart is empty.');
       return;
     }
     setCheckoutItems(cart.items.map((item) => ({ ...item })));
+    setCartOpen(false);
     setCheckoutOpen(true);
   }, [cart.items]);
 
@@ -184,7 +192,7 @@ export default function OrderScreen() {
     if (!product) return;
     const shared = await shareProduct(
       `${product.name} | Semman Kiramam`,
-      `Explore ${product.name} from Semman Kiramam, wood-pressed in Panruti, Tamil Nadu.`
+      `Explore ${product.name} from Semman Kiramam, made with carefully sourced Indian ingredients.`
     );
     setToast(shared ? 'Product shared.' : 'Unable to share this product right now.');
   }, [product]);
@@ -218,9 +226,11 @@ export default function OrderScreen() {
           contentContainerStyle={styles.scrollContent}
         >
           <AppHeader
-            leftLabel="← SHOP"
+            leftLabel="SHOP"
+            leftIcon="arrow-back"
             onLeftPress={goBack}
             rightLabel="CART"
+            rightIcon="shopping-cart"
             rightBadge={cart.totalQuantity}
             onRightPress={openCart}
           />
@@ -243,7 +253,6 @@ export default function OrderScreen() {
               <PillButton label="Contact us on WhatsApp" onPress={contactWhatsApp} />
               <PillButton
                 label="Browse other products"
-                variant="olive"
                 onPress={() => router.replace('/order')}
               />
             </View>
@@ -296,7 +305,16 @@ export default function OrderScreen() {
                 </View>
               ) : (
                 <View style={styles.artworkCard}>
-                  <ProductArtwork product={product} size={190} />
+                  {isImageKey(product.imageKey) ? (
+                    <Image
+                      source={IMAGES[product.imageKey]}
+                      style={styles.productHeroPhoto}
+                      resizeMode="cover"
+                      accessibilityLabel={product.name}
+                    />
+                  ) : (
+                    <ProductArtwork product={product} size={190} />
+                  )}
                 </View>
               )}
 
@@ -308,16 +326,7 @@ export default function OrderScreen() {
                   accessibilityLabel="Share product"
                   style={styles.shareButton}
                 >
-                  <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
-                    <Circle cx="18" cy="5" r="3" stroke={colors.espresso} strokeWidth="1.8" />
-                    <Circle cx="6" cy="12" r="3" stroke={colors.espresso} strokeWidth="1.8" />
-                    <Circle cx="18" cy="19" r="3" stroke={colors.espresso} strokeWidth="1.8" />
-                    <Path
-                      d="M8.7 10.6L15.3 6.4M8.7 13.4L15.3 17.6"
-                      stroke={colors.espresso}
-                      strokeWidth="1.8"
-                    />
-                  </Svg>
+                  <MaterialIcons name="share" size={20} color={colors.espresso} />
                 </Pressable>
               </View>
 
@@ -331,13 +340,35 @@ export default function OrderScreen() {
 
               {selectedVariant ? (
                 <>
-                  <View style={styles.priceBlock}>
-                    <Text style={styles.price}>{formatRupees(selectedVariant.price)}</Text>
-                    <Text style={styles.unitRate}>{selectedVariant.unitRate}</Text>
-                    <Text style={styles.mrp}>{formatRupees(selectedVariant.mrp)}</Text>
-                    <Text style={styles.savings}>
-                      Save {formatRupees(savingsAmount(selectedVariant.price, selectedVariant.mrp))}
-                    </Text>
+                  <View style={styles.pricePanel}>
+                    <View style={styles.pricePanelTop}>
+                      <View>
+                        <Text style={styles.priceCaption}>YOUR PRICE</Text>
+                        <Text style={styles.price}>
+                          {formatRupees(selectedVariant.price)}
+                        </Text>
+                      </View>
+                      <View style={styles.discountBadge}>
+                        <Text style={styles.discountText}>
+                          {savingsPercent(selectedVariant.price, selectedVariant.mrp)}% OFF
+                        </Text>
+                        <Text style={styles.discountAmount}>
+                          Save{' '}
+                          {formatRupees(
+                            savingsAmount(
+                              selectedVariant.price,
+                              selectedVariant.mrp
+                            )
+                          )}
+                        </Text>
+                      </View>
+                    </View>
+                    <View style={styles.priceMetaRow}>
+                      <Text style={styles.unitRate}>{selectedVariant.unitRate}</Text>
+                      <Text style={styles.mrp}>
+                        MRP {formatRupees(selectedVariant.mrp)}
+                      </Text>
+                    </View>
                   </View>
                   <Text style={styles.taxNote}>MRP (inclusive of all taxes)</Text>
                   <Text style={styles.availability}>
@@ -369,7 +400,8 @@ export default function OrderScreen() {
                     })}
                   </View>
 
-                  <View style={styles.purchaseRow}>
+                  <View style={styles.quantityRow}>
+                    <Text style={styles.fieldLabel}>QUANTITY</Text>
                     <View style={styles.quantity}>
                       <Pressable
                         onPress={() => setQuantity((value) => Math.max(1, value - 1))}
@@ -387,6 +419,8 @@ export default function OrderScreen() {
                         <Text style={styles.quantitySymbol}>+</Text>
                       </Pressable>
                     </View>
+                  </View>
+                  <View style={styles.purchaseActions}>
                     <Pressable onPress={addToCart} style={styles.addButton}>
                       <Text style={styles.addButtonText}>ADD TO CART</Text>
                     </Pressable>
@@ -419,9 +453,8 @@ export default function OrderScreen() {
                     <Text style={styles.shortDescriptionTitle}>PRODUCT DESCRIPTION</Text>
                     <Text style={styles.shortDescriptionCopy}>{product.description}</Text>
                     <Text style={styles.shortDescriptionCopy}>
-                      Choose from plastic and glass bottles, cans, or tins for home and bulk
-                      orders. Store in a cool, dry place and follow the instructions on the
-                      pack.
+                      Available pack options are shown above. Store in a cool, dry place and
+                      follow the instructions on the pack.
                     </Text>
                   </View>
                 </>
@@ -431,7 +464,11 @@ export default function OrderScreen() {
                 {SERVICE_BENEFITS.map((benefit) => (
                   <View key={benefit.title} style={styles.serviceBenefit}>
                     <View style={styles.serviceIcon}>
-                      <Text style={styles.serviceIconText}>{benefit.icon}</Text>
+                    <MaterialIcons
+                      name={benefit.icon}
+                      size={21}
+                      color="#276653"
+                    />
                     </View>
                     <Text style={styles.serviceTitle}>{benefit.title}</Text>
                     <Text style={styles.serviceCopy}>{benefit.copy}</Text>
@@ -569,11 +606,24 @@ export default function OrderScreen() {
         </ScrollView>
       </SafeAreaView>
 
+      <CartModal
+        visible={cartOpen}
+        items={cart.items}
+        total={cart.subtotal}
+        onClose={() => setCartOpen(false)}
+        onUpdateQuantity={cart.updateQuantity}
+        onRemove={cart.removeItem}
+        onCheckout={proceedToCheckout}
+      />
       <CheckoutModal
         visible={checkoutOpen}
         items={checkoutItems}
         onClose={() => setCheckoutOpen(false)}
-        onOrderSent={(message) => setToast(message)}
+        onOrderSent={(message) => {
+          cart.clear();
+          setCartStatus('');
+          setToast(message);
+        }}
       />
       <Toast message={toast} onHide={() => setToast(null)} />
     </View>
@@ -602,12 +652,12 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   selectedImageWrap: {
-    aspectRatio: 1,
-    backgroundColor: colors.white,
+    aspectRatio: 1.12,
+    backgroundColor: '#F7F5EF',
     borderWidth: 1,
     borderColor: 'rgba(76, 85, 32, 0.12)',
-    borderRadius: 14,
-    padding: 10,
+    borderRadius: 20,
+    padding: 16,
   },
   selectedImage: {
     width: '100%',
@@ -619,13 +669,13 @@ const styles = StyleSheet.create({
     paddingBottom: 2,
   },
   thumbnail: {
-    width: 62,
-    height: 62,
-    borderRadius: 8,
+    width: 66,
+    height: 66,
+    borderRadius: 12,
     borderWidth: 1,
     borderColor: 'rgba(76, 85, 32, 0.18)',
-    backgroundColor: colors.white,
-    padding: 3,
+    backgroundColor: '#F7F5EF',
+    padding: 4,
     overflow: 'hidden',
   },
   thumbnailActive: {
@@ -652,6 +702,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingVertical: 22,
   },
+  productHeroPhoto: {
+    width: '78%',
+    height: 230,
+  },
   headingRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -677,9 +731,9 @@ const styles = StyleSheet.create({
   },
   productTitle: {
     fontFamily: fonts.display,
-    fontSize: 28,
-    lineHeight: 30,
-    letterSpacing: -1.2,
+    fontSize: 27,
+    lineHeight: 34,
+    letterSpacing: -0.8,
     color: colors.ink,
     marginTop: 4,
   },
@@ -693,37 +747,71 @@ const styles = StyleSheet.create({
     color: '#D99A22',
     letterSpacing: 1,
   },
-  priceBlock: {
+  pricePanel: {
+    marginTop: 14,
+    paddingHorizontal: 15,
+    paddingVertical: 13,
+    borderWidth: 1,
+    borderColor: '#D8C9A6',
+    borderRadius: 16,
+    backgroundColor: colors.white,
+    gap: 8,
+  },
+  pricePanelTop: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'baseline',
-    columnGap: 10,
-    rowGap: 2,
-    marginTop: 12,
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+  },
+  priceCaption: {
+    marginBottom: 2,
+    fontFamily: fonts.condensedBold,
+    fontSize: 11,
+    letterSpacing: 1.5,
+    color: colors.muted,
   },
   price: {
     fontFamily: fonts.display,
-    fontSize: 30,
+    fontSize: 31,
     letterSpacing: -1,
-    color: colors.espresso,
+    color: '#164D3E',
+  },
+  discountBadge: {
+    alignItems: 'center',
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: 9,
+    backgroundColor: '#F6E8B4',
+  },
+  discountText: {
+    fontFamily: fonts.displayBold,
+    fontSize: 13,
+    color: '#574415',
+  },
+  discountAmount: {
+    marginTop: 1,
+    fontFamily: fonts.condensedSemi,
+    fontSize: 12,
+    color: '#574415',
+  },
+  priceMetaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
   },
   unitRate: {
     fontFamily: fonts.condensedBold,
-    fontSize: 15,
+    fontSize: 14,
     color: colors.olive,
   },
   mrp: {
     fontFamily: fonts.condensedSemi,
-    fontSize: 15,
+    fontSize: 13,
     color: '#888',
     textDecorationLine: 'line-through',
   },
-  savings: {
-    fontFamily: fonts.condensedBold,
-    fontSize: 14,
-    color: '#276843',
-  },
   taxNote: {
+    marginTop: 5,
     fontFamily: fonts.condensed,
     fontSize: 12,
     color: '#777',
@@ -790,20 +878,21 @@ const styles = StyleSheet.create({
     fontSize: 11.5,
     color: '#276843',
   },
-  purchaseRow: {
+  quantityRow: {
     flexDirection: 'row',
-    gap: 8,
-    alignItems: 'stretch',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 12,
   },
   quantity: {
-    width: 104,
-    minHeight: 48,
+    width: 126,
+    minHeight: 44,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     borderWidth: 1,
-    borderColor: '#D5D5D5',
-    borderRadius: 8,
+    borderColor: 'rgba(76, 85, 32, 0.24)',
+    borderRadius: 13,
     backgroundColor: colors.white,
     paddingHorizontal: 10,
   },
@@ -814,36 +903,40 @@ const styles = StyleSheet.create({
   },
   quantityValue: {
     fontFamily: fonts.condensedBold,
-    fontSize: 16,
+    fontSize: 17,
     color: colors.espresso,
+  },
+  purchaseActions: {
+    flexDirection: 'row',
+    gap: 10,
   },
   addButton: {
     flex: 1,
-    minHeight: 48,
-    borderRadius: 999,
+    minHeight: 50,
+    borderRadius: 14,
     backgroundColor: colors.green,
     alignItems: 'center',
     justifyContent: 'center',
   },
   addButtonText: {
     fontFamily: fonts.display,
-    fontSize: 11.5,
-    letterSpacing: 0.5,
+    fontSize: 12,
+    letterSpacing: 0.4,
     color: colors.white,
   },
   buyButton: {
     flex: 1,
-    minHeight: 48,
-    borderRadius: 999,
-    backgroundColor: colors.yellow,
+    minHeight: 50,
+    borderRadius: 14,
+    backgroundColor: colors.olive,
     alignItems: 'center',
     justifyContent: 'center',
   },
   buyButtonText: {
     fontFamily: fonts.display,
-    fontSize: 11.5,
-    letterSpacing: 0.5,
-    color: '#2F2A00',
+    fontSize: 12,
+    letterSpacing: 0.4,
+    color: colors.white,
   },
   lineTotal: {
     marginTop: 10,

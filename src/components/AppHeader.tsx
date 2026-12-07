@@ -1,3 +1,4 @@
+import { MaterialIcons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -7,8 +8,10 @@ import { colors, fonts } from '../theme';
 
 interface AppHeaderProps {
   leftLabel?: string;
+  leftIcon?: React.ComponentProps<typeof MaterialIcons>['name'];
   onLeftPress?: () => void;
   rightLabel?: string;
+  rightIcon?: React.ComponentProps<typeof MaterialIcons>['name'];
   onRightPress?: () => void;
   rightBadge?: number;
   homeNavigation?: boolean;
@@ -19,8 +22,10 @@ interface AppHeaderProps {
 
 export function AppHeader({
   leftLabel = 'CONTACT',
+  leftIcon,
   onLeftPress,
   rightLabel = 'ORDER',
+  rightIcon,
   onRightPress,
   rightBadge,
   homeNavigation = false,
@@ -76,8 +81,14 @@ export function AppHeader({
                 accessibilityLabel={leftLabel}
                 hitSlop={10}
                 onPress={onLeftPress}
+                style={({ pressed }) => [styles.actionPill, pressed && styles.orderPressed]}
               >
-                <Text style={styles.link}>{leftLabel}</Text>
+                <View style={styles.actionPillContent}>
+                  {leftIcon ? (
+                    <MaterialIcons name={leftIcon} size={17} color={colors.white} />
+                  ) : null}
+                  <Text style={styles.orderText}>{leftLabel}</Text>
+                </View>
               </Pressable>
             ) : null}
           </View>
@@ -91,12 +102,17 @@ export function AppHeader({
                 accessibilityLabel={rightLabel}
                 hitSlop={8}
                 onPress={onRightPress}
-                style={({ pressed }) => [styles.orderPill, pressed && styles.orderPressed]}
+                style={({ pressed }) => [styles.actionPill, pressed && styles.orderPressed]}
               >
-                <Text style={styles.orderText}>
-                  {rightLabel}
-                  {rightBadge ? ` ${rightBadge}` : ''}
-                </Text>
+                <View style={styles.actionPillContent}>
+                  {rightIcon ? (
+                    <MaterialIcons name={rightIcon} size={17} color={colors.white} />
+                  ) : null}
+                  <Text style={styles.orderText}>
+                    {rightLabel}
+                    {rightBadge ? ` ${rightBadge}` : ''}
+                  </Text>
+                </View>
               </Pressable>
             ) : null}
           </View>
@@ -161,11 +177,19 @@ const styles = StyleSheet.create({
   logoPressed: {
     opacity: 0.85,
   },
-  orderPill: {
-    backgroundColor: colors.red,
+  actionPill: {
+    minHeight: 40,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 13,
     borderRadius: 999,
-    paddingHorizontal: 16,
-    paddingVertical: 8,
+    backgroundColor: colors.red,
+  },
+  actionPillContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
   },
   orderPressed: {
     backgroundColor: colors.redDeep,

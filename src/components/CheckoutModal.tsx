@@ -1,3 +1,4 @@
+import { MaterialIcons } from '@expo/vector-icons';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   KeyboardAvoidingView,
@@ -13,7 +14,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BUSINESS } from '../data/business';
 import type { CartItem } from '../types';
-import { colors, fonts } from '../theme';
+import { colors, fonts, shadow } from '../theme';
 import { formatRupees } from '../utils/format';
 import { openExternal, upiPaymentUrl, whatsAppUrl } from '../utils/links';
 import { FormField } from './FormField';
@@ -135,7 +136,7 @@ export function CheckoutModal({ visible, items, onClose, onOrderSent }: Checkout
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
         <View style={styles.header}>
           <View>
-            <Text style={styles.eyebrow}>RETAIL & WHOLESALE</Text>
+            <Text style={styles.eyebrow}>DELIVERY &amp; PAYMENT</Text>
             <Text style={styles.title}>Complete your order</Text>
           </View>
           <Pressable
@@ -145,7 +146,7 @@ export function CheckoutModal({ visible, items, onClose, onOrderSent }: Checkout
             onPress={onClose}
             style={styles.close}
           >
-            <Text style={styles.closeText}>×</Text>
+            <MaterialIcons name="close" size={20} color={colors.espresso} />
           </Pressable>
         </View>
 
@@ -154,6 +155,7 @@ export function CheckoutModal({ visible, items, onClose, onOrderSent }: Checkout
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         >
           <ScrollView
+            style={styles.scroll}
             contentContainerStyle={styles.content}
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
@@ -216,7 +218,14 @@ export function CheckoutModal({ visible, items, onClose, onOrderSent }: Checkout
                   paymentMethod === 'GPay' && styles.paymentOptionActive,
                 ]}
               >
-                <Text style={styles.paymentName}>GPay</Text>
+                <View style={styles.paymentTitleRow}>
+                  <MaterialIcons
+                    name="account-balance-wallet"
+                    size={19}
+                    color={paymentMethod === 'GPay' ? colors.red : colors.olive}
+                  />
+                  <Text style={styles.paymentName}>GPay</Text>
+                </View>
                 <Text style={styles.paymentHint}>Pay via UPI</Text>
               </Pressable>
               <Pressable
@@ -227,7 +236,18 @@ export function CheckoutModal({ visible, items, onClose, onOrderSent }: Checkout
                   paymentMethod === 'WhatsApp Pay' && styles.paymentOptionActive,
                 ]}
               >
-                <Text style={styles.paymentName}>WhatsApp Pay</Text>
+                <View style={styles.paymentTitleRow}>
+                  <MaterialIcons
+                    name="chat"
+                    size={19}
+                    color={
+                      paymentMethod === 'WhatsApp Pay'
+                        ? colors.red
+                        : colors.olive
+                    }
+                  />
+                  <Text style={styles.paymentName}>WhatsApp Pay</Text>
+                </View>
                 <Text style={styles.paymentHint}>Open payment chat</Text>
               </Pressable>
             </View>
@@ -262,14 +282,17 @@ export function CheckoutModal({ visible, items, onClose, onOrderSent }: Checkout
             </Pressable>
             {errors.confirm ? <Text style={styles.error}>{errors.confirm}</Text> : null}
 
+          </ScrollView>
+          <View style={styles.checkoutFooter}>
+            <Text style={styles.note}>
+              You will confirm payment in your payment app before sending the order.
+            </Text>
             <PillButton
               label="Send order on WhatsApp"
               onPress={handleSubmit}
-              variant="primary"
               style={styles.submit}
             />
-            <Text style={styles.note}>Orders are sent only after payment confirmation.</Text>
-          </ScrollView>
+          </View>
         </KeyboardAvoidingView>
       </SafeAreaView>
     </Modal>
@@ -282,6 +305,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.cream,
   },
   flex: {
+    flex: 1,
+  },
+  scroll: {
     flex: 1,
   },
   header: {
@@ -314,23 +340,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  closeText: {
-    fontFamily: fonts.display,
-    fontSize: 22,
-    lineHeight: 24,
-    color: colors.espresso,
-  },
   content: {
-    padding: 20,
-    paddingBottom: 40,
+    paddingHorizontal: 17,
+    paddingTop: 16,
+    paddingBottom: 14,
   },
   summary: {
     backgroundColor: colors.white,
-    borderRadius: 14,
+    borderRadius: 17,
     borderWidth: 1,
-    borderColor: colors.line,
-    padding: 16,
-    marginBottom: 20,
+    borderColor: '#E8E6DE',
+    padding: 15,
+    marginBottom: 18,
+    ...shadow.soft,
   },
   summaryTitle: {
     fontFamily: fonts.display,
@@ -390,24 +412,29 @@ const styles = StyleSheet.create({
   },
   paymentOptions: {
     flexDirection: 'row',
-    gap: 10,
+    gap: 9,
     marginBottom: 6,
   },
   paymentOption: {
     flex: 1,
-    minHeight: 70,
+    minHeight: 76,
     borderWidth: 1,
-    borderColor: 'rgba(76, 85, 32, 0.24)',
-    borderRadius: 12,
+    borderColor: '#D9DED8',
+    borderRadius: 14,
     backgroundColor: colors.white,
-    padding: 12,
+    padding: 11,
     justifyContent: 'center',
     gap: 3,
   },
   paymentOptionActive: {
     borderColor: colors.red,
     borderWidth: 2,
-    backgroundColor: '#FFF3EC',
+    backgroundColor: '#FFF7F4',
+  },
+  paymentTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
   },
   paymentName: {
     fontFamily: fonts.displayBold,
@@ -458,17 +485,23 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     color: colors.olive,
   },
-  submit: {
-    marginTop: 8,
-    width: '100%',
+  checkoutFooter: {
+    gap: 9,
+    paddingHorizontal: 16,
+    paddingTop: 11,
+    paddingBottom: 8,
+    borderTopWidth: 1,
+    borderTopColor: '#E8E6DE',
+    backgroundColor: colors.white,
   },
   note: {
-    marginTop: 10,
     textAlign: 'center',
-    fontFamily: fonts.condensedSemi,
-    fontSize: 12.5,
-    letterSpacing: 0.4,
-    textTransform: 'uppercase',
-    color: colors.espresso,
+    fontFamily: fonts.condensed,
+    fontSize: 12,
+    lineHeight: 16,
+    color: colors.muted,
+  },
+  submit: {
+    width: '100%',
   },
 });

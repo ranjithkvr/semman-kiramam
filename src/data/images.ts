@@ -11,7 +11,7 @@ export const IMAGES = {
   oilPour: require('../../assets/images/oil-pour.jpg'),
   showcaseLineup: require('../../assets/images/showcase-lineup.jpg'),
   ourProcessBg: require('../../assets/images/our-process-bg.jpg'),
-  groundnut1l: require('../../assets/images/groundnut-1l.png'),
+  groundnut1l: require('../../assets/images/groundnut-1l.jpg'),
   groundnutTin: require('../../assets/images/groundnut-tin.png'),
   groundnutPoster: require('../../assets/images/groundnut-poster.png'),
   qualityGraphic: require('../../assets/images/quality-graphic.png'),

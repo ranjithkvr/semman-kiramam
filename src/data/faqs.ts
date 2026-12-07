@@ -7,12 +7,12 @@ export const FAQS: Faq[] = [
   {
     question: 'Why did we start Semman Kiramam?',
     answer:
-      'Most store-bought cooking oils are chemically refined at high heat and sourced through long middleman chains. We launched our new village mill to bring pure, unrefined wood-pressed oils and Panruti cashews straight from local farms to your table.',
+      "We launched our mill to bring pure, unrefined wood-pressed oils and Indian cashews from growers across the country's major crop belts to your table.",
   },
   {
     question: 'What is in your debut product line?',
     answer:
-      'We offer cold-pressed sunflower, groundnut, gingelly, and coconut oils, alongside five select cashew packs.',
+      'Our current collection is groundnut oil, coconut oil, and five select cashew packs.',
   },
   {
     question: 'How fresh is each batch when it ships?',
@@ -30,14 +30,14 @@ export const FAQS: Faq[] = [
       'Yes! Cashews are available in our listed 250G and 500G packs. Oils are available in 250ML and 500ML discovery bottles.',
   },
   {
-    question: 'Do you offer bulk tins and wholesale orders?',
+    question: 'Which products can I order?',
     answer:
-      'Yes. Retail customers can buy 1L bottles. Restaurants, stores, and bulk buyers can order 5L or 15L packs.',
+      'Our catalog features groundnut oil, coconut oil, and select cashew packs. Availability and pack details appear on each product.',
   },
   {
     question: 'Where are your seeds and cashews sourced?',
     answer:
-      "Directly from farmers in Tamil Nadu's Panruti, Cuddalore, and Pollachi regions.",
+      "India's major cashew-growing areas span the western and eastern coastal belts. Groundnuts are cultivated across western, central, and southern production regions. Our sourcing varies by crop and season, so exact origins can differ by batch.",
   },
   {
     question: 'Why might natural sediment settle at the bottom?',
@@ -47,6 +47,6 @@ export const FAQS: Faq[] = [
   {
     question: 'What is the shelf life without preservatives?',
     answer:
-      '9 months for sunflower, groundnut & coconut oils, 12 months for gingelly oil in cool dark storage, and 6 months for sealed cashews.',
+      '9 months for groundnut and coconut oils in cool, dark storage, and 6 months for sealed cashews.',
   },
 ];

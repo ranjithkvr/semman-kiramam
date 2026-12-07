@@ -1,8 +1,8 @@
 # Semman Kiramam — Mobile App
 
-React Native (Expo) storefront for Semman Kiramam: cold-pressed oils and
-cashew packs from Panruti, Tamil Nadu. This repository contains the mobile
-codebase and a bundled web homepage.
+React Native (Expo) storefront for Semman Kiramam: cold-pressed groundnut and
+coconut oils, plus cashew packs sourced through Indian farming communities. This repository
+contains the mobile codebase and a bundled web homepage.
 
 ## Stack
 

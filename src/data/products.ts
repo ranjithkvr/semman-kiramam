@@ -60,23 +60,6 @@ const cashewVariant = (
 
 export const PRODUCTS: Product[] = [
   {
-    id: 'sunflower-oil',
-    name: 'Sunflower Oil',
-    upper: 'COLD-PRESSED SUNFLOWER OIL',
-    sizes: '250ML · 500ML · 1L · 5L',
-    type: 'bottle',
-    category: 'oil',
-    fill: '#F7C93B',
-    labelBg: '#FFF7E0',
-    accent: '#D96812',
-    orderable: false,
-    variants: [],
-    description:
-      'Cold-pressed sunflower oil, pressed slowly from sun-cured Tamil Nadu sunflower harvests.',
-    uses: 'Everyday cooking, frying, and light tempering.',
-    shelfLife: '9 months in cool, dark storage.',
-  },
-  {
     id: 'groundnut-oil',
     name: 'Groundnut Oil',
     upper: 'GROUNDNUT OIL',
@@ -92,23 +75,7 @@ export const PRODUCTS: Product[] = [
       'Semman Kiramam cold-pressed groundnut oil is made in small batches using a traditional wood-press process.',
     uses: 'A versatile choice for everyday cooking and family meals.',
     shelfLife: '9 months in cool, dark storage.',
-  },
-  {
-    id: 'gingelly-oil',
-    name: 'Gingelly Oil',
-    upper: 'GINGELLY OIL',
-    sizes: '250ML · 500ML · 1L · 5L',
-    type: 'bottle',
-    category: 'oil',
-    fill: '#9C4D15',
-    labelBg: '#F6E8CC',
-    accent: '#4C5520',
-    orderable: false,
-    variants: [],
-    description:
-      'Traditional sesame (gingelly) oil, wood-pressed without chemical refining.',
-    uses: 'South Indian gravies, pickles, and sesame chutneys.',
-    shelfLife: '12 months in cool, dark storage.',
+    imageKey: 'groundnut1l',
   },
   {
     id: 'coconut-oil',
@@ -126,6 +93,7 @@ export const PRODUCTS: Product[] = [
       'Virgin coconut oil pressed from fresh coconut, with no bleaching or deodorising.',
     uses: 'Cooking, hair care, and skincare.',
     shelfLife: '9 months in cool, dark storage.',
+    imageKey: 'showcaseLineup',
   },
   {
     id: 'cashew-jumbo-halves-250g',
@@ -143,6 +111,7 @@ export const PRODUCTS: Product[] = [
       'Cashew Jumbo Halves (250G), hand-sorted and packed for freshness.',
     uses: 'Snacking, sweets, and rich gravies.',
     shelfLife: '6 months when sealed and stored in a cool, dry place.',
+    imageKey: 'harvestFarm',
   },
   {
     id: 'cashew-w180-500g',
@@ -159,6 +128,7 @@ export const PRODUCTS: Product[] = [
     description: 'Cashew W180 (500 Gm), the premium large grade, packed fresh.',
     uses: 'Gifting, roasting, and premium sweets.',
     shelfLife: '6 months when sealed and stored in a cool, dry place.',
+    imageKey: 'peanutsSort',
   },
   {
     id: 'cashew-w240-250g',
@@ -175,6 +145,7 @@ export const PRODUCTS: Product[] = [
     description: 'Cashews W240 (250 Gms), a versatile everyday cashew grade.',
     uses: 'Curries, biryanis, and snacks.',
     shelfLife: '6 months when sealed and stored in a cool, dry place.',
+    imageKey: 'woodPress',
   },
   {
     id: 'cashew-w320-500g',
@@ -191,6 +162,7 @@ export const PRODUCTS: Product[] = [
     description: 'Cashews W320 (500 Gms), a dependable grade for everyday cooking.',
     uses: 'Everyday cooking, gravies, and snacks.',
     shelfLife: '6 months when sealed and stored in a cool, dry place.',
+    imageKey: 'peanutsSort',
   },
   {
     id: 'cashew-natural-wholes-500g',
@@ -208,23 +180,7 @@ export const PRODUCTS: Product[] = [
       'Cashews Natural Wholes (500 Gms), unpolished whole kernels packed fresh.',
     uses: 'Cooking, roasting, and cashew milk.',
     shelfLife: '6 months when sealed and stored in a cool, dry place.',
-  },
-  {
-    id: 'bulk-5l-tin',
-    name: 'Bulk 5L Tin',
-    upper: '5L FAMILY & WHOLESALE TIN',
-    sizes: '5L · 15L · BULK ORDERS',
-    type: 'tin',
-    category: 'bulk',
-    fill: '#D8D4C9',
-    labelBg: '#F6E8CC',
-    accent: '#E8542B',
-    orderable: false,
-    variants: [],
-    description:
-      'Family and wholesale tins for restaurants, stores, and bulk buyers, pressed to order.',
-    uses: 'Restaurants, stores, and bulk kitchens.',
-    shelfLife: '9 months in cool, dark storage.',
+    imageKey: 'harvestFarm',
   },
 ];
 
