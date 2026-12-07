@@ -81,13 +81,13 @@ export function AppHeader({
                 accessibilityLabel={leftLabel}
                 hitSlop={10}
                 onPress={onLeftPress}
-                style={({ pressed }) => [styles.actionPill, pressed && styles.orderPressed]}
+                style={({ pressed }) => [styles.actionLink, pressed && styles.actionLinkPressed]}
               >
-                <View style={styles.actionPillContent}>
+                <View style={styles.actionLinkContent}>
                   {leftIcon ? (
-                    <MaterialIcons name={leftIcon} size={17} color={colors.white} />
+                    <MaterialIcons name={leftIcon} size={17} color={colors.olive} />
                   ) : null}
-                  <Text style={styles.orderText}>{leftLabel}</Text>
+                  <Text style={styles.link}>{leftLabel}</Text>
                 </View>
               </Pressable>
             ) : null}
@@ -102,13 +102,13 @@ export function AppHeader({
                 accessibilityLabel={rightLabel}
                 hitSlop={8}
                 onPress={onRightPress}
-                style={({ pressed }) => [styles.actionPill, pressed && styles.orderPressed]}
+                style={({ pressed }) => [styles.actionLink, pressed && styles.actionLinkPressed]}
               >
-                <View style={styles.actionPillContent}>
+                <View style={styles.actionLinkContent}>
                   {rightIcon ? (
-                    <MaterialIcons name={rightIcon} size={17} color={colors.white} />
+                    <MaterialIcons name={rightIcon} size={17} color={colors.olive} />
                   ) : null}
-                  <Text style={styles.orderText}>
+                  <Text style={styles.link}>
                     {rightLabel}
                     {rightBadge ? ` ${rightBadge}` : ''}
                   </Text>
@@ -177,27 +177,19 @@ const styles = StyleSheet.create({
   logoPressed: {
     opacity: 0.85,
   },
-  actionPill: {
+  actionLink: {
     minHeight: 40,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 13,
-    borderRadius: 999,
-    backgroundColor: colors.red,
+    paddingHorizontal: 8,
   },
-  actionPillContent: {
+  actionLinkContent: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
   },
-  orderPressed: {
-    backgroundColor: colors.redDeep,
-  },
-  orderText: {
-    fontFamily: fonts.condensedBold,
-    fontSize: 13,
-    letterSpacing: 1.3,
-    color: colors.white,
+  actionLinkPressed: {
+    opacity: 0.65,
   },
 });

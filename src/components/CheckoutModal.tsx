@@ -190,7 +190,7 @@ export function CheckoutModal({ visible, items, onClose, onOrderSent }: Checkout
               label="Phone number"
               value={phone}
               onChangeText={setPhone}
-              placeholder="+91 98422 60710"
+              placeholder="+91 XXXXX XXXXX"
               error={errors.phone}
               keyboardType="phone-pad"
               maxLength={16}

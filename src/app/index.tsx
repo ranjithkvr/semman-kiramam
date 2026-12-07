@@ -100,7 +100,7 @@ export default function HomeScreen() {
   const { width, height } = useWindowDimensions();
   const heroTitleSize = Math.max(50.4, Math.min(110.4, width * 0.07));
   const aboutTitleSize = Math.max(34.4, Math.min(61.6, width * 0.043));
-  const productCellWidth = '48%' as const;
+  const productCellWidth = width <= 520 ? ('100%' as const) : ('48%' as const);
   const sunflowerSize = Math.min(210, width * 0.54);
   const bottleSize = Math.min(210, width * 0.54);
 
@@ -163,7 +163,7 @@ export default function HomeScreen() {
             homeNavigation
             onLeftPress={() => setContactOpen(true)}
             rightLabel="ORDER"
-            onRightPress={() => router.push('/order')}
+            onRightPress={() => router.navigate('/order')}
             onHomePress={() => scrollTo('top')}
             onAboutPress={() => scrollTo('about')}
             onProductsPress={() => scrollTo('products')}
@@ -190,7 +190,7 @@ export default function HomeScreen() {
 
             <PillButton
               label="Place an order"
-              onPress={() => router.push('/order')}
+              onPress={() => router.navigate('/order')}
               style={[styles.heroCta, styles.heroForeground]}
             />
 
@@ -337,7 +337,7 @@ export default function HomeScreen() {
                   <PillButton
                     label="Place an order"
                     variant="cream"
-                    onPress={() => router.push('/order')}
+                    onPress={() => router.navigate('/order')}
                   />
                   <PillButton
                     label="Email us"
