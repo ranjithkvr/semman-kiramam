@@ -1,0 +1,21 @@
+{
+  "siteUrl": "https://ranjithkvr.github.io/semman-kiramam/",
+  "deployments": {
+    "dev": {
+      "appEnv": "development",
+      "path": "dev"
+    },
+    "qa": {
+      "appEnv": "qa",
+      "path": "qa"
+    },
+    "stage": {
+      "appEnv": "staging",
+      "path": "stage"
+    },
+    "master": {
+      "appEnv": "production",
+      "path": ""
+    }
+  }
+}
