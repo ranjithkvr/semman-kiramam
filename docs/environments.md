@@ -72,18 +72,34 @@ serves production from the repository Pages root.
    custom domain or a differently named repository; no workflow URL edits are
    needed. Configure GitHub Pages to publish the `gh-pages` branch from its
    root.
-   Set repository variable `PAGES_DEPLOY_ENABLED` to `true` after Pages is
-   enabled; otherwise the deployment job remains skipped.
-4. Configure the GitHub Environments `development`, `qa`, `staging`, and
+4. In **Settings → Secrets and variables → Actions → Variables**, set
+   `PAGES_DEPLOY_ENABLED` to `true` as the global deployment switch. Then add
+   the environment switches below, setting each to `true` only when that
+   environment should deploy:
+
+   | Variable | Branch | Pages destination |
+   | --- | --- | --- |
+   | `PAGES_DEPLOY_DEV_ENABLED` | `dev` | `/<repo>/dev/` |
+   | `PAGES_DEPLOY_QA_ENABLED` | `qa` | `/<repo>/qa/` |
+   | `PAGES_DEPLOY_STAGE_ENABLED` | `stage` | `/<repo>/stage/` |
+   | `PAGES_DEPLOY_PROD_ENABLED` | `master` | `/<repo>/` |
+
+   All switches are opt-in: unset or set a variable to `false` to skip that
+   environment's Pages deployment. Turning `PAGES_DEPLOY_ENABLED` off pauses
+   deployments for every environment without changing the individual switches.
+   The workflow still runs its quality checks on pushes and pull requests.
+   `EAS_BUILD_ENABLED` is a separate global switch for creating EAS mobile
+   builds; it does not control Pages deployments.
+5. Configure the GitHub Environments `development`, `qa`, `staging`, and
    `production`. Add required reviewers to `staging` and `production`, and
    restrict each environment to its corresponding branch.
-5. Protect `dev`, `qa`, `stage`, and `master`: require pull requests, at least
+6. Protect `dev`, `qa`, `stage`, and `master`: require pull requests, at least
    one approval, and the `Build and deploy / quality` check; dismiss stale
    approvals and require conversation resolution. Disable direct pushes and
    force pushes.
-6. Store signing credentials and any future server secrets in their provider.
+7. Store signing credentials and any future server secrets in their provider.
    Never commit signing keys, store credentials, tokens, or private API keys.
-7. Record the version, commit SHA, and build identifier for each release.
+8. Record the version, commit SHA, and build identifier for each release.
    Production builds are created by EAS but are not automatically submitted to
    app stores; store submission credentials and a separate release approval
    process are required before enabling that step.
