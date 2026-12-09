@@ -71,7 +71,15 @@ jobs:
             --non-interactive
 
   deploy:
-    if: github.event_name == 'push' && vars.PAGES_DEPLOY_ENABLED == 'true'
+    if: >-
+      github.event_name == 'push' &&
+      vars.PAGES_DEPLOY_ENABLED == 'true' &&
+      (
+        (github.ref_name == 'dev' && vars.PAGES_DEPLOY_DEV_ENABLED == 'true') ||
+        (github.ref_name == 'qa' && vars.PAGES_DEPLOY_QA_ENABLED == 'true') ||
+        (github.ref_name == 'stage' && vars.PAGES_DEPLOY_STAGE_ENABLED == 'true') ||
+        (github.ref_name == 'master' && vars.PAGES_DEPLOY_PROD_ENABLED == 'true')
+      )
     needs: quality
     runs-on: ubuntu-latest
     concurrency:
