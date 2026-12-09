@@ -7,6 +7,10 @@ const ITEMS = [
   'Groundnut Oil',
   'Coconut Oil',
   'Cashew Packs',
+  'Cashew 320',
+  'Cashew 180',
+  'Cashew 240',
+  'Cashew (split & broken)',
 ];
 
 function Group({ onWidth }: { onWidth?: (width: number) => void }) {
