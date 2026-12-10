@@ -111,7 +111,7 @@ export const PRODUCTS: Product[] = [
       'Cashew Jumbo Halves (250G), hand-sorted and packed for freshness.',
     uses: 'Snacking, sweets, and rich gravies.',
     shelfLife: '6 months when sealed and stored in a cool, dry place.',
-    imageKey: 'harvestFarm',
+    imageKey: 'cashewJumboHalves',
   },
   {
     id: 'cashew-w180-500g',
@@ -128,7 +128,7 @@ export const PRODUCTS: Product[] = [
     description: 'Cashew W180 (500 Gm), the premium large grade, packed fresh.',
     uses: 'Gifting, roasting, and premium sweets.',
     shelfLife: '6 months when sealed and stored in a cool, dry place.',
-    imageKey: 'peanutsSort',
+    imageKey: 'cashewW180',
   },
   {
     id: 'cashew-w240-250g',
@@ -145,7 +145,7 @@ export const PRODUCTS: Product[] = [
     description: 'Cashews W240 (250 Gms), a versatile everyday cashew grade.',
     uses: 'Curries, biryanis, and snacks.',
     shelfLife: '6 months when sealed and stored in a cool, dry place.',
-    imageKey: 'woodPress',
+    imageKey: 'cashewW240',
   },
   {
     id: 'cashew-w320-500g',
@@ -162,7 +162,7 @@ export const PRODUCTS: Product[] = [
     description: 'Cashews W320 (500 Gms), a dependable grade for everyday cooking.',
     uses: 'Everyday cooking, gravies, and snacks.',
     shelfLife: '6 months when sealed and stored in a cool, dry place.',
-    imageKey: 'peanutsSort',
+    imageKey: 'cashewW320',
   },
   {
     id: 'cashew-natural-wholes-500g',
@@ -180,7 +180,7 @@ export const PRODUCTS: Product[] = [
       'Cashews Natural Wholes (500 Gms), unpolished whole kernels packed fresh.',
     uses: 'Cooking, roasting, and cashew milk.',
     shelfLife: '6 months when sealed and stored in a cool, dry place.',
-    imageKey: 'harvestFarm',
+    imageKey: 'cashewNaturalWholes',
   },
 ];
 
