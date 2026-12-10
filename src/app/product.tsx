@@ -703,7 +703,7 @@ const styles = StyleSheet.create({
     paddingVertical: 22,
   },
   productHeroPhoto: {
-    width: '78%',
+    width: '24%',
     height: 230,
   },
   headingRow: {
